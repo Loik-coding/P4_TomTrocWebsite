@@ -38,17 +38,19 @@ class HomeController
         $search = trim($_GET['q'] ?? '');
 
         //Lancement de la méthode adaptée en fonction de la recherche
+        $select = "books.*, users.pseudo";
+        $join = "INNER JOIN users ON books.user_id = users.id";
+        $orderBy = "ORDER BY id";
+        $quantity = "DESC";
+
         if ($search !== '') {
-            $books = $bookManager->searchBooks($search);
+            $where = "availability = 1 AND (title LIKE '%" . $search . "%' OR author LIKE '%" . $search . "%')";
         } else {
             //On défini les paramètres de la méthode.
-            $select = "books.*, users.pseudo";
-            $join = "INNER JOIN users ON books.user_id = users.id";
             $where = "availability = 1";
-            $orderBy = "ORDER BY id";
-            $quantity = "DESC";
-            $books = $bookManager->getBooksByParameters($select, $join, $where, $orderBy, $quantity);
         }
+
+        $books = $bookManager->getBooksByParameters($select, $join, $where, $orderBy, $quantity);
 
         //on charge la vue avec les données
         ob_start();

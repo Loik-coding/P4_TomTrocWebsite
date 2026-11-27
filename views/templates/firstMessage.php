@@ -10,7 +10,6 @@
     </div>
 <?php endif; ?>
 <div class="create-book">
-    <?php var_dump($contactId); ?>
     <form action="index.php?page=sendFirstMessage" method="POST" enctype="multipart/form-data">
         <input type="hidden" name="contactId" value="<?= (int) $contactId ?>">
         <div>

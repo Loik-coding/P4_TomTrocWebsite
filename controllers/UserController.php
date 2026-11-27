@@ -182,6 +182,8 @@ class UserController
         // Récupère l'id du livre.
         $bookId = Utils::request("id", -1);
 
+        //ajout vérif user 
+
         // Instancie le BookManager et récupère les infos du livre
         $bookManager = new BookManager;
         $book = $bookManager->getBookById($bookId);

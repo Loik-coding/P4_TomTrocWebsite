@@ -79,26 +79,6 @@ class BookManager extends AbstractEntityManager
         return $result['booksCount'] ?? 0;
     }
 
-    // Fonction de recherche de livre avec correspondance partielle du titre ou auteur.
-    public function searchBooks(string $search): array
-    {
-        // On prépare la requete SQL.
-        $sql = "SELECT * FROM books WHERE availability = TRUE AND (title LIKE :search OR author LIKE :search)";
-        $query= $this->db->prepare($sql);
-
-        // On execute avec la recherche effectuée.
-        $query->execute([
-            'search' => '%' . $search . '%'
-        ]);
-
-        // On récupère le résultat.
-        $books = [];
-        while ($bookData = $query->fetch()) {
-            $books[] = new Book($bookData);
-        }
-        return $books;
-    }
-
 //-------------------------------------------------------------------------------//
 //    02 - AJOUTS ET SUPPRESSIONS                                                //
 //-------------------------------------------------------------------------------//
