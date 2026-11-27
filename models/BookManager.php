@@ -39,25 +39,6 @@ class BookManager extends AbstractEntityManager
         return $books;
     }
 
-    public function getBooksSearch(string $select, string $join, string $where, string $orderBy, string $quantity)
-    {
-        // Prépare la requete SQL paramétrée.
-        $sql = "SELECT $select FROM books $join WHERE $where $orderBy $quantity";
-        $query = $this->db->prepare($sql);
-
-        // On initialise un tableau qui contiendra les livres.
-        $books = [];
-        // On execute la requête.
-        $query->execute();
-
-        // On parcourt les résultats.
-        while ($bookData = $query->fetch()) {
-            // On transforme chaque tableau en objet Book.
-            $books[] = new Book($bookData);
-        }
-        return $books;
-    }
-
     // Fonction GetBook avec l'id du livre.
     public function getBookById(int $id): ?Book
     {
