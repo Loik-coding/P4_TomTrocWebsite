@@ -182,11 +182,20 @@ class UserController
         // Récupère l'id du livre.
         $bookId = Utils::request("id", -1);
 
-        //ajout vérif user 
+        // Vérification du livre
+        $bookManager = new BookManager();
+        $book = $bookManager->getBookById($bookId);   
+        if ($book === null) {
+            http_response_code(404);
+            exit('Livre introuvable.');
+        }
 
-        // Instancie le BookManager et récupère les infos du livre
-        $bookManager = new BookManager;
-        $book = $bookManager->getBookById($bookId);
+        // Vérification de l'appartenance au user
+        $userId = (int) $_SESSION['user']['id'];
+        if ((int) $book->getUserId() !== $userId) {
+            http_response_code(403);
+            exit("Vous n'avez pas la permission de modifier ce livre.");
+        }
 
         //on charge la vue avec les données
         ob_start();
