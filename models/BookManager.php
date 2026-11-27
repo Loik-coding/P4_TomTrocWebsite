@@ -7,7 +7,39 @@ class BookManager extends AbstractEntityManager
 //-------------------------------------------------------------------------------//
 
     // Fonction GetBooks avec paramètres.
-    public function getBooksByParameters(string $select, string $join, string $where, string $orderBy, string $quantity)
+    public function getBooksByParameters($search, $number = null)
+    {
+        // Prépare la requete SQL paramétrée.
+        $sql = "SELECT books.*, users.pseudo 
+            FROM books 
+            INNER JOIN users ON books.user_id = users.id 
+            WHERE availability = 1 
+            AND (title LIKE ? OR author LIKE ?) 
+            ORDER BY id DESC";
+        if ($number !== null) {
+            $sql .= " LIMIT ?";
+        }
+        $query = $this->db->prepare($sql);
+
+        $books = [];
+        $search = '%' . $search . '%';
+
+        $query->bindValue(1, $search, PDO::PARAM_STR);
+        $query->bindValue(2, $search, PDO::PARAM_STR);
+        if ($number !== null) {
+            $query->bindValue(3, (int) $number, PDO::PARAM_INT);
+        }
+
+        $query->execute();
+        $books = [];
+
+        while ($bookData = $query->fetch()) {
+            $books[] = new Book($bookData);
+        }
+        return $books;
+    }
+
+    public function getBooksSearch(string $select, string $join, string $where, string $orderBy, string $quantity)
     {
         // Prépare la requete SQL paramétrée.
         $sql = "SELECT $select FROM books $join WHERE $where $orderBy $quantity";

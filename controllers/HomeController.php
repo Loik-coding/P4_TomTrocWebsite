@@ -12,12 +12,7 @@ class HomeController
     public function home()
     {
         $bookManager = new BookManager();
-        $select = "books.*, users.pseudo";
-        $join = "INNER JOIN users ON books.user_id = users.id";
-        $where = "availability = 1";
-        $orderBy = "ORDER BY id";
-        $quantity = "DESC LIMIT 4";
-        $last4Books = $bookManager->getBooksByParameters($select, $join, $where, $orderBy, $quantity);
+        $last4Books = $bookManager->getBooksByParameters( "", 4);
 
         //on charge la vue avec les données
         ob_start();
@@ -37,20 +32,7 @@ class HomeController
         //Récupère les infos de la searchbar
         $search = trim($_GET['q'] ?? '');
 
-        //Lancement de la méthode adaptée en fonction de la recherche
-        $select = "books.*, users.pseudo";
-        $join = "INNER JOIN users ON books.user_id = users.id";
-        $orderBy = "ORDER BY id";
-        $quantity = "DESC";
-
-        if ($search !== '') {
-            $where = "availability = 1 AND (title LIKE '%" . $search . "%' OR author LIKE '%" . $search . "%')";
-        } else {
-            //On défini les paramètres de la méthode.
-            $where = "availability = 1";
-        }
-
-        $books = $bookManager->getBooksByParameters($select, $join, $where, $orderBy, $quantity);
+        $books = $bookManager->getBooksByParameters($search, null);
 
         //on charge la vue avec les données
         ob_start();
