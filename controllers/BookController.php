@@ -3,17 +3,9 @@
 class BookController
 {
 //-------------------------------------------------------------------------------//
-//    01 - CONTROLES & REDIRECTIONS                                              //
+//    01 - CONTROLES                                              //
 //-------------------------------------------------------------------------------//
     
-    // Redirige si l'utilisateur N'EST PAS connecté.
-    private function redirectIfNotConnected() : void
-    {
-        if (!isset($_SESSION['user'])) {
-            Utils::redirect("login");
-        }
-    }
-
     // Redirige si l'utilisateur N'EST PAS le propriétaire du livre.
     private function checkBooksOwner(int $bookId, string $redirect) : void
     {
@@ -113,7 +105,9 @@ class BookController
     // Créé un nouveau livre.
     public function createBook()
     {
-        $this->redirectIfNotConnected();
+        if (!Utils::isUserConnected()) {
+            Utils::redirect("login");
+        }
 
         // Récupère l'id de l'utilisateur connecté.
         $userId = $_SESSION['user']['id'] ?? null;
@@ -204,8 +198,9 @@ class BookController
     
     public function deleteBook()
     {
-        // Vérifie que l'utilisateur est connecté.
-        $this->redirectIfNotConnected();
+        if (!Utils::isUserConnected()) {
+            Utils::redirect("login");
+        }
 
         // Vérifie que la requête utilise bien POST.
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -261,6 +256,10 @@ class BookController
 
     public function updateBook()
     {
+        if (!Utils::isUserConnected()) {
+            Utils::redirect("login");
+        }
+
         // Vérifie que le formulaire a été soumis.
         if ($_SERVER["REQUEST_METHOD"] != "POST") {
             header('Location: index.php?page=myAccount');
@@ -272,9 +271,6 @@ class BookController
 
         $coverErrors = [];
         $formErrors = [];
-
-        // Vérifie si l'utilisateur est connecté.
-        $this->redirectIfNotConnected();
 
         // Vérifie que le livre appartient à l'utilisateur connecté.
         $this->checkBooksOwner($bookId, "home");

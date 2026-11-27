@@ -6,8 +6,7 @@ class MessageController
     {         
         // Vérifie que l'utilisateur est connecté.
         if (!Utils::isUserConnected()) {
-            header('Location: index.php?page=login');
-            exit;
+            Utils::redirect("login");
         }
 
         // Get l'id du user connecté.
@@ -62,9 +61,9 @@ class MessageController
     {
         // Vérifie que l'utilisateur est connecté.
         if (!Utils::isUserConnected()) {
-            header('Location: index.php?page=login');
-            exit;
+            Utils::redirect("login");
         }
+
         // Get l'id du user connecté.
         $userId = $_SESSION['user']['id'] ?? null;
 
@@ -99,9 +98,9 @@ class MessageController
     {
         // Vérifie que l'utilisateur est connecté.
         if (!Utils::isUserConnected()) {
-            header('Location: index.php?page=login');
-            exit;
+            Utils::redirect("login");
         }
+
         $userId = (int) ($_SESSION['user']['id'] ?? 0);
         $contactId = (int) Utils::request('contactId', -1);
         $bookId = (int) Utils::request('bookId', -1);
@@ -145,9 +144,9 @@ class MessageController
     {
         // Vérifie que l'utilisateur est connecté.
         if (!Utils::isUserConnected()) {
-            header('Location: index.php?page=login');
-            exit;
+            Utils::redirect("login");
         }
+        
         // Get l'id du user connecté.
         $userId = $_SESSION['user']['id'] ?? null;
 

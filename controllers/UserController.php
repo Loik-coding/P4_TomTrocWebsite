@@ -4,27 +4,7 @@ class UserController
 {
 
 //-------------------------------------------------------------------------------//
-//    01 - CONTROLE DES CONNEXIONS                                               //
-//-------------------------------------------------------------------------------//
-
-    // Vérifie si l'utilisateur EST connecté si non, redirige vers la page de connexion.
-    private function redirectIfConnected(string $redirect) : void
-    {
-        if (isset($_SESSION['user'])) {
-            Utils::redirect($redirect);
-        }
-    }
-
-    // Vérifie si l'utilisateur N'EST PAS connecté.
-    private function redirectIfNotConnected() : void
-    {
-        if (!isset($_SESSION['user'])) {
-            Utils::redirect("login");
-        }
-    }
-
-//-------------------------------------------------------------------------------//
-//    02 - CONTROLES D'IMAGES, NOMMAGE, ENREGISTREMENT                           //
+//    01 - CONTROLES D'IMAGES, NOMMAGE, ENREGISTREMENT                           //
 //-------------------------------------------------------------------------------//
 
     private function checkImageUpload(): array
@@ -105,15 +85,16 @@ class UserController
 
 
 //-------------------------------------------------------------------------------//
-//    03 - AFFICHAGE DES PAGES                                                   //
+//    02 - AFFICHAGE DES PAGES                                                   //
 //-------------------------------------------------------------------------------//
 
     // Affiche la page de connection SSI le user n'est pas déjà connecté.
     public function login()
     {
-        $redirect = "home";
-        $this->redirectIfConnected($redirect);
-
+        if (Utils::isUserConnected()) {
+            Utils::redirect("home");
+        }
+        
         ob_start();
         require TEMPLATE_VIEW_PATH . 'login.php';
         $content = ob_get_clean();
@@ -124,8 +105,9 @@ class UserController
     // Affiche la page d'inscription SSI le user n'est pas déjà connecté.
     public function register()
     {
-        $redirect = "home";
-        $this->redirectIfConnected($redirect);
+        if (Utils::isUserConnected()) {
+            Utils::redirect("home");
+        }
 
         ob_start();
         require TEMPLATE_VIEW_PATH . 'register.php';
@@ -136,8 +118,9 @@ class UserController
     // Récupère les informations de l'utilisateur connecté et affiche la page mon Compte.
     public function myAccount()
     {
-        // Redirige un utilisateur non connecté sur la page login.
-        $this->redirectIfNotConnected();
+        if (!Utils::isUserConnected()) {
+            Utils::redirect("login");
+        }
 
         // Récupère l'id de l'utilisateur connecté
         $userId = $_SESSION['user']['id'] ?? null;
@@ -163,8 +146,9 @@ class UserController
     // Affiche la page d'ajout de livre
     public function bookPost()
     {
-        // Redirige un utilisateur non connecté sur la page login.
-        $this->redirectIfNotConnected();
+        if (!Utils::isUserConnected()) {
+            Utils::redirect("login");
+        }
 
         //on charge la vue avec les données
         ob_start();
@@ -176,8 +160,9 @@ class UserController
     // Récupère les informations du livre et affiche la page modifier le livre
     public function bookModifier()
     {
-        // Redirige un utilisateur non connecté sur la page login.
-        $this->redirectIfNotConnected();
+        if (!Utils::isUserConnected()) {
+            Utils::redirect("login");
+        }
 
         // Récupère l'id du livre.
         $bookId = Utils::request("id", -1);
@@ -205,13 +190,14 @@ class UserController
     }
 
 //-------------------------------------------------------------------------------//
-//    04 - CREATION DE COMPTE & CONNEXION/DECONNEXION                            //
+//    03 - CREATION DE COMPTE & CONNEXION/DECONNEXION                            //
 //-------------------------------------------------------------------------------//
 
     public function registerForm()
     {
-        // On empêche un utilisateur connecté de créer un autre compte.
-        $this->redirectIfConnected("myAccount");
+        if (Utils::isUserConnected()) {
+            Utils::redirect("myAccount");
+        }
 
         // On récupère les données du formulaire.
         $pseudo = trim($_POST['pseudo'] ?? '');
@@ -262,8 +248,9 @@ class UserController
 
     public function loginForm()
     {
-        // On empêche un utilisateur connecté de créer un autre compte.
-        $this->redirectIfConnected("myAccount");
+        if (Utils::isUserConnected()) {
+            Utils::redirect("myAccount");
+        }
 
         // On récupère les données du formulaire.
         $email = trim($_POST['email'] ?? '');
@@ -330,13 +317,14 @@ class UserController
     }
 
 //-------------------------------------------------------------------------------//
-//    05 - MODFICATIONS DE L'UTILISATEUR                                         //
+//    04 - MODFICATIONS DE L'UTILISATEUR                                         //
 //-------------------------------------------------------------------------------//
 
     public function updateProfilePicture()
     {
-        // Redirige un utilisateur non connecté sur la page login.
-        $this->redirectIfNotConnected();
+        if (!Utils::isUserConnected()) {
+            Utils::redirect("login");
+        }
   
         // Récupère l'id du user connecté.
         $userId = $_SESSION['user']['id'] ?? null;
@@ -368,8 +356,9 @@ class UserController
 
     public function updateUser()
     {
-        // Redirige un utilisateur non connecté sur la page login.
-        $this->redirectIfNotConnected();
+        if (!Utils::isUserConnected()) {
+            Utils::redirect("login");
+        }
 
         // Vérifie que le formulaire a été soumis en POST.
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
